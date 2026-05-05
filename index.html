@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guia Interativo - Análise de Balanço</title>
+<style>
+  :root{
+    --navy:#1E2761; --navy-2:#2A3878; --gold:#C5A572; --bg:#F2F4F8;
+    --soft:#EAEEF5; --ink:#1A1A1A; --muted:#5A6075; --green:#2C5F2D;
+    --red:#B85042; --card:#fff; --line:#D7DEEC;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:28px 24px 20px}
+  header h1{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:.3px}
+  header p{margin:0;color:#CADCFC;font-size:14px}
+  .container{max-width:1100px;margin:0 auto;padding:0 16px}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--navy-2);padding:0 16px}
+  nav.tabs button{flex:1 1 auto;min-width:130px;padding:14px 12px;border:0;background:transparent;color:#CADCFC;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:.2s}
+  nav.tabs button:hover{color:#fff}
+  nav.tabs button.active{color:#fff;border-bottom-color:var(--gold);background:rgba(255,255,255,.06)}
+  main{padding:24px 16px 80px}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2{color:var(--navy);margin:0 0 14px;font-size:22px}
+  h3{color:var(--navy);margin:24px 0 8px;font-size:18px}
+  .card{background:var(--card);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(30,39,97,.08);border:1px solid var(--line);margin-bottom:18px}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:1fr 1fr}
+  @media(max-width:760px){.grid-2{grid-template-columns:1fr}}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  input[type="number"]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font-size:15px;font-family:inherit;background:#fff;transition:.15s}
+  input[type="number"]:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,39,97,.15)}
+  .field{margin-bottom:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+  fieldset legend{font-weight:700;color:var(--navy);padding:0 6px;font-size:14px}
+  button.primary{background:var(--navy);color:#fff;border:0;padding:12px 22px;border-radius:8px;font-weight:700;cursor:pointer;font-size:15px;transition:.15s}
+  button.primary:hover{background:var(--navy-2)}
+  button.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px}
+  button.ghost:hover{background:var(--soft)}
+  .results-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  .results-table th,.results-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  .results-table th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
+  .results-table tr:nth-child(even){background:var(--soft)}
+  .results-table .formula{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted)}
+  .results-table .value{font-weight:700;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.3px}
+  .badge.good{background:#DCEFD9;color:var(--green)}
+  .badge.warn{background:#FFF3D6;color:#8A6500}
+  .badge.bad{background:#FCE0DC;color:var(--red)}
+  .formula-box{background:var(--soft);padding:14px 16px;border-radius:10px;border-left:4px solid var(--navy);margin:10px 0}
+  .formula-box .name{font-weight:700;color:var(--navy);font-size:14px;margin-bottom:6px}
+  .formula-box .body{font-family:Consolas,monospace;font-size:16px;color:var(--ink);text-align:center;padding:6px 0;font-weight:600}
+  .formula-box .help{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px}
+  .alert{background:#FFF3D6;border-left:4px solid #C58F00;padding:12px 14px;border-radius:8px;font-size:14px;margin:12px 0}
+  .alert.info{background:#E1ECFB;border-left-color:var(--navy);color:#1A2748}
+  .alert.success{background:#DCEFD9;border-left-color:var(--green)}
+  /* FLASHCARD */
+  .flashcard{perspective:1200px;height:280px;margin:14px auto;max-width:560px;cursor:pointer}
+  .flashcard-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+  .flashcard-face{position:absolute;width:100%;height:100%;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;backface-visibility:hidden;box-shadow:0 6px 20px rgba(30,39,97,.15)}
+  .flashcard-front{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff}
+  .flashcard-front .label{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+  .flashcard-front .question{font-size:22px;font-weight:600;line-height:1.4}
+  .flashcard-back{background:#fff;color:var(--ink);transform:rotateY(180deg);border:2px solid var(--gold)}
+  .flashcard-back .formula{font-family:Consolas,monospace;font-size:21px;font-weight:700;color:var(--navy);margin-bottom:10px}
+  .flashcard-back .meaning{font-size:14px;color:var(--muted);max-width:90%}
+  .flashcard-controls{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .progress{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+  /* CHEAT SHEET */
+  .cheat{display:grid;gap:10px}
+  .cheat .item{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:12px 14px;border-radius:8px}
+  .cheat .item .head{font-weight:700;color:var(--navy);margin-bottom:4px;font-size:14px}
+  .cheat .item .body{font-family:Consolas,monospace;font-size:13px;color:var(--ink)}
+  /* EX */
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0;margin-bottom:10px;overflow:hidden}
+  details summary{padding:14px 16px;cursor:pointer;font-weight:600;color:var(--navy);font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";font-size:22px;color:var(--gold);font-weight:300;transition:.2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details[open] summary{border-bottom:1px solid var(--line);background:var(--soft)}
+  details .content{padding:14px 16px;font-size:14px}
+  /* CHECKLIST */
+  .check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;font-size:15px;cursor:pointer;border-bottom:1px solid var(--soft)}
+  .check input{width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--navy)}
+  .check.done{text-decoration:line-through;color:var(--muted)}
+  .footer-tip{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;padding:16px}
+  .footer-tip strong{color:var(--green)}
+  small.hint{color:var(--muted);font-size:12px;display:block;margin-top:3px}
+  .totals{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .totals .pill{flex:1;min-width:160px;background:var(--soft);padding:10px 14px;border-radius:8px;border:1px solid var(--line)}
+  .totals .pill .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .totals .pill .val{font-size:18px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  .totals .pill.bad .val{color:var(--red)}
+  .totals .pill.ok .val{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>Guia Interativo — Análise de Balanço</h1>
+    <p>Indicadores Econômico-Financeiros · Estudo para a prova de hoje</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="container" style="display:flex;flex-wrap:wrap;gap:6px;width:100%">
+    <button class="tab-btn active" data-tab="calc">Calculadora</button>
+    <button class="tab-btn" data-tab="flash">Flashcards</button>
+    <button class="tab-btn" data-tab="cheat">Cola Rápida</button>
+    <button class="tab-btn" data-tab="ex">Exercícios</button>
+    <button class="tab-btn" data-tab="todo">Checklist</button>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- ============ CALCULADORA ============ -->
+<section class="panel active" id="calc">
+  <div class="card">
+    <h2>Calculadora de Indicadores</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Digite os valores do balanço e da DRE — os 15 indicadores são calculados automaticamente. Use para conferir suas contas. Os valores do Exercício 2 (2019) já vêm preenchidos. Clique em <strong>"Carregar Ex. 3"</strong> para trocar.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="ghost" onclick="loadExample(2)">Carregar Ex. 2 (2019)</button>
+      <button class="ghost" onclick="loadExample(3)">Carregar Ex. 3 (2019)</button>
+      <button class="ghost" onclick="clearAll()">Limpar tudo</button>
+    </div>
+
+    <div class="grid grid-2">
+      <fieldset>
+        <legend>Ativo Circulante</legend>
+        <div class="row">
+          <div class="field"><label>Caixa</label><input type="number" id="caixa" oninput="calc()"></div>
+          <div class="field"><label>Bancos</label><input type="number" id="bancos" oninput="calc()"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Estoques</label><input type="number" id="estoques" oninput="calc()"></div>
+          <div class="field"><label>Clientes (CP)</label><input type="number" id="clientes_cp" oninput="calc()"></div>
+        </div>
+        <small class="hint">Soma automática = AC.</small>
+      </fieldset>
+      <fieldset>
+        <legend>Ativo Não Circulante</legend>
+        <div class="row">
+          <div class="field"><label>RLP - Clientes (LP)</label><input type="number" id="clientes_lp" oninput="calc()"></div>
+          <div class="field"><label>Investimento</label><input type="number" id="investimento" oninput="calc()"></div>
+        </div>
+        <div class="field"><label>Imobilizado</label><input type="number" id="imobilizado" oninput="calc()"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Passivo Circulante</legend>
+        <div class="row">
+          <div class="field"><label>Fornecedores</label><input type="number" id="fornecedores" oninput="calc()"></div>
+          <div class="field"><label>Impostos</label><input type="number" id="impostos" oninput="calc()"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Empréstimos CP</label><input type="number" id="emp_cp" oninput="calc()"></div>
+          <div class="field"><label>Salários</label><input type="number" id="salarios" oninput="calc()"></div>
+        </div>
+        <div class="field"><label>Lucros a distribuir</label><input type="number" id="lucros_dist" oninput="calc()"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Passivo Não Circ. + PL</legend>
+        <div class="field"><label>ELP - Empréstimos LP</label><input type="number" id="emp_lp" oninput="calc()"></div>
+        <div class="row">
+          <div class="field"><label>Capital</label><input type="number" id="capital" oninput="calc()"></div>
+          <div class="field"><label>Reservas</label><input type="number" id="reservas" oninput="calc()"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>DRE</legend>
+        <div class="row">
+          <div class="field"><label>Receita de Vendas</label><input type="number" id="vendas" oninput="calc()"></div>
+          <div class="field"><label>CMV</label><input type="number" id="cmv" oninput="calc()"></div>
+        </div>
+        <div class="field"><label>Lucro Líquido</label><input type="number" id="ll" oninput="calc()"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Para PMP (Compras)</legend>
+        <div class="field"><label>Estoque Inicial (do ano anterior)</label><input type="number" id="est_ini" oninput="calc()"></div>
+        <small class="hint">Compras = CMV + Estoque Final − Estoque Inicial.<br>Compras calculadas: <strong id="compras_show">—</strong></small>
+      </fieldset>
+    </div>
+
+    <div class="totals">
+      <div class="pill"><div class="lbl">Total Ativo</div><div class="val" id="t_ativo">—</div></div>
+      <div class="pill"><div class="lbl">Total Passivo + PL</div><div class="val" id="t_passivo">—</div></div>
+      <div class="pill" id="balanco-pill"><div class="lbl">Balanço</div><div class="val" id="t_diff">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Indicadores calculados</h2>
+    <table class="results-table">
+      <thead><tr><th style="width:40px">Sigla</th><th>Indicador</th><th>Cálculo</th><th style="text-align:right">Valor</th><th style="width:80px;text-align:center">Leitura</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section class="panel" id="flash">
+  <div class="card">
+    <h2>Flashcards das 15 fórmulas</h2>
+    <p style="margin:0 0 6px;color:var(--muted);font-size:14px">Clique no cartão para virar. Use os botões para passar — tente lembrar a fórmula <strong>antes</strong> de virar.</p>
+
+    <div class="flashcard" id="card" onclick="flip()">
+      <div class="flashcard-inner">
+        <div class="flashcard-face flashcard-front">
+          <div class="label" id="card-group">Liquidez</div>
+          <div class="question" id="card-q">Liquidez Geral</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="formula" id="card-f">LG = (AC + RLP) ÷ (PC + PNC)</div>
+          <div class="meaning" id="card-m">Mede a capacidade total de pagamento, juntando curto e longo prazo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flashcard-controls">
+      <button class="ghost" onclick="prevCard()">← Anterior</button>
+      <span class="progress"><span id="card-pos">1</span> / <span id="card-total">15</span></span>
+      <button class="primary" onclick="nextCard()">Próximo →</button>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="ghost" onclick="shuffleCards()">Embaralhar</button>
+      <button class="ghost" onclick="resetCards()">Recomeçar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLA RAPIDA ============ -->
+<section class="panel" id="cheat">
+  <div class="card">
+    <h2>Cola Rápida — 10 minutos antes da prova</h2>
+
+    <h3>Liquidez (≥1 = bom)</h3>
+    <div class="cheat">
+      <div class="item"><div class="head">LG · Liquidez Geral</div><div class="body">(AC + RLP) ÷ (PC + PNC)</div></div>
+      <div class="item"><div class="head">LC · Liquidez Corrente</div><div class="body">AC ÷ PC</div></div>
+      <div class="item"><div class="head">LS · Liquidez Seca</div><div class="body">(AC − Estoques) ÷ PC</div></div>
+      <div class="item"><div class="head">LI · Liquidez Imediata</div><div class="body">Disponibilidades ÷ PC  &nbsp; <small>(Disp = Caixa + Bancos)</small></div></div>
+    </div>
+
+    <h3>Endividamento (menor = melhor)</h3>
+    <div class="cheat">
+      <div class="item"><div class="head">PCT · Particip. Capitais Terceiros</div><div class="body">(PC + PNC) ÷ PL</div></div>
+      <div class="item"><div class="head">CE · Composição do Endividamento</div><div class="body">PC ÷ (PC + PNC)</div></div>
+      <div class="item"><div class="head">IPL · Imobilização do PL</div><div class="body">(ANC − RLP) ÷ PL</div></div>
+      <div class="item"><div class="head">EG · Endividamento Geral</div><div class="body">(PC + PNC) ÷ Ativo Total</div></div>
+    </div>
+
+    <h3>Rentabilidade (maior = melhor)</h3>
+    <div class="cheat">
+      <div class="item"><div class="head">GA · Giro do Ativo</div><div class="body">Vendas ÷ Ativo Total</div></div>
+      <div class="item"><div class="head">ML · Margem Líquida</div><div class="body">Lucro Líquido ÷ Vendas</div></div>
+      <div class="item"><div class="head">RA / ROA · Retorno sobre Ativo</div><div class="body">Lucro Líquido ÷ Ativo Total</div></div>
+      <div class="item"><div class="head">RPL / ROE · Retorno sobre PL</div><div class="body">Lucro Líquido ÷ PL</div></div>
+    </div>
+
+    <h3>Prazos Médios (em dias)</h3>
+    <div class="cheat">
+      <div class="item"><div class="head">PME · Prazo Médio Estoques</div><div class="body">(Estoques ÷ CMV) × 360</div></div>
+      <div class="item"><div class="head">PMR · Prazo Médio Recebimento</div><div class="body">(Clientes CP + LP) ÷ Vendas × 360</div></div>
+      <div class="item"><div class="head">PMP · Prazo Médio Pagamento</div><div class="body">(Fornecedores ÷ Compras) × 360</div></div>
+    </div>
+
+    <h3>Análise Vertical e Horizontal</h3>
+    <div class="cheat">
+      <div class="item"><div class="head">AV · Análise Vertical</div><div class="body">(Conta ÷ Base) × 100  &nbsp; <small>Base = Ativo Total ou Receita Líq.</small></div></div>
+      <div class="item"><div class="head">AH · Análise Horizontal</div><div class="body">[(Atual ÷ Base) − 1] × 100</div></div>
+      <div class="item"><div class="head">Compras (para PMP)</div><div class="body">CMV + Estoque Final − Estoque Inicial</div></div>
+    </div>
+
+    <div class="alert info" style="margin-top:18px">
+      <strong>Macete:</strong> LG ≥ LC ≥ LS ≥ LI (quase sempre). E PMP > PMR + PME = saúde financeira (paga depois de receber).
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXERCICIOS ============ -->
+<section class="panel" id="ex">
+  <div class="card">
+    <h2>Exercícios resolvidos passo a passo</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:14px">Tente fazer sozinho primeiro. Depois clique em cada bloco para conferir.</p>
+
+    <h3>Exercício 2 — Indicadores 2019</h3>
+    <p style="font-size:14px">Dados: AC=109.000, RLP=10.000, ANC=99.000, PC=97.000, PNC=30.000, PL=81.000, AT=208.000. Estoques=38.000. Caixa+Bancos=45.000. Clientes CP=26.000, Clientes LP=10.000. Vendas=275.000, CMV=150.000, LL=22.400. Estoque inicial 2019=45.000. Fornecedores=16.000.</p>
+
+    <details><summary>Liquidez</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">LG</div><div class="body">(109 + 10) ÷ (97 + 30) = 119/127 = <strong>0,94</strong></div></div>
+        <div class="formula-box"><div class="name">LC</div><div class="body">109 ÷ 97 = <strong>1,12</strong></div></div>
+        <div class="formula-box"><div class="name">LS</div><div class="body">(109 − 38) ÷ 97 = 71/97 = <strong>0,73</strong></div></div>
+        <div class="formula-box"><div class="name">LI</div><div class="body">45 ÷ 97 = <strong>0,46</strong></div></div>
+      </div>
+    </details>
+    <details><summary>Endividamento</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">PCT</div><div class="body">(97+30)/81 = 127/81 = <strong>1,57</strong></div></div>
+        <div class="formula-box"><div class="name">CE</div><div class="body">97/127 = <strong>0,76</strong></div></div>
+        <div class="formula-box"><div class="name">IPL</div><div class="body">(99−10)/81 = 89/81 = <strong>1,10</strong></div></div>
+        <div class="formula-box"><div class="name">EG</div><div class="body">127/208 = <strong>0,61</strong></div></div>
+      </div>
+    </details>
+    <details><summary>Rentabilidade</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">GA</div><div class="body">275/208 = <strong>1,32</strong></div></div>
+        <div class="formula-box"><div class="name">ML</div><div class="body">22.400/275.000 = <strong>0,0815 (8,15%)</strong></div></div>
+        <div class="formula-box"><div class="name">RA</div><div class="body">22.400/208.000 = <strong>0,1077 (10,77%)</strong></div></div>
+        <div class="formula-box"><div class="name">RPL</div><div class="body">22.400/81.000 = <strong>0,2765 (27,65%)</strong></div></div>
+      </div>
+    </details>
+    <details><summary>Prazos Médios</summary>
+      <div class="content">
+        <p style="font-size:13px;color:var(--muted)">Compras 2019 = CMV + Est. Final − Est. Inicial = 150 + 38 − 45 = <strong>143.000</strong></p>
+        <div class="formula-box"><div class="name">PME</div><div class="body">(38.000/150.000) × 360 = <strong>91,2 dias</strong></div></div>
+        <div class="formula-box"><div class="name">PMR</div><div class="body">((26+10)/275) × 360 = (36/275) × 360 = <strong>47,1 dias</strong></div><div class="help">Atenção: usa clientes CP + LP no gabarito do professor.</div></div>
+        <div class="formula-box"><div class="name">PMP</div><div class="body">(16/143) × 360 = <strong>≈ 40 dias</strong></div></div>
+      </div>
+    </details>
+
+    <h3 style="margin-top:24px">Exercício 3 — Indicadores 2019</h3>
+    <p style="font-size:14px">Dados: AC=105.000, RLP=18.000, ANC=108.000, PC=114.000, PNC=18.000, PL=81.000, AT=213.000. Estoques=34.000. Caixa+Bancos=45.000. Clientes CP=26.000, LP=18.000. Vendas=273.000, CMV=141.000, LL=23.800. Compras 2019 = 130.000 (dado). Fornecedores=16.000.</p>
+
+    <details><summary>Liquidez</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">LG</div><div class="body">(105+18)/(114+18) = 123/132 = <strong>0,93</strong></div></div>
+        <div class="formula-box"><div class="name">LC</div><div class="body">105/114 = <strong>0,92</strong> <span class="badge bad">alerta</span></div></div>
+        <div class="formula-box"><div class="name">LS</div><div class="body">(105−34)/114 = 71/114 = <strong>0,62</strong></div></div>
+        <div class="formula-box"><div class="name">LI</div><div class="body">45/114 = <strong>0,39</strong></div></div>
+      </div>
+    </details>
+    <details><summary>Endividamento</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">PCT</div><div class="body">132/81 = <strong>1,63</strong></div></div>
+        <div class="formula-box"><div class="name">CE</div><div class="body">114/132 = <strong>0,86</strong> <span class="badge bad">alta pressão de curto prazo</span></div></div>
+        <div class="formula-box"><div class="name">IPL</div><div class="body">(108−18)/81 = 90/81 = <strong>1,11</strong></div></div>
+        <div class="formula-box"><div class="name">EG</div><div class="body">132/213 = <strong>0,62</strong></div></div>
+      </div>
+    </details>
+    <details><summary>Rentabilidade</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">GA</div><div class="body">273/213 = <strong>1,28</strong></div></div>
+        <div class="formula-box"><div class="name">ML</div><div class="body">23.800/273.000 = <strong>8,72%</strong></div></div>
+        <div class="formula-box"><div class="name">RA</div><div class="body">23.800/213.000 = <strong>11,17%</strong></div></div>
+        <div class="formula-box"><div class="name">RPL</div><div class="body">23.800/81.000 = <strong>29,38%</strong> <span class="badge good">excelente</span></div></div>
+      </div>
+    </details>
+    <details><summary>Prazos Médios</summary>
+      <div class="content">
+        <div class="formula-box"><div class="name">PME</div><div class="body">(34/141) × 360 = <strong>≈ 86,8 dias</strong></div></div>
+        <div class="formula-box"><div class="name">PMR</div><div class="body">((26+18)/273) × 360 = (44/273) × 360 = <strong>≈ 58,0 dias</strong></div></div>
+        <div class="formula-box"><div class="name">PMP</div><div class="body">(16/130) × 360 = <strong>≈ 44,3 dias</strong></div></div>
+      </div>
+    </details>
+
+    <div class="alert info">
+      <strong>Roteiro do parecer:</strong> 1) Evolução de vendas e lucro · 2) Liquidez · 3) Endividamento · 4) Rentabilidade · 5) Prazos médios · 6) Conclusão. Sempre nessa ordem.
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="panel" id="todo">
+  <div class="card">
+    <h2>Checklist de estudo</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Marque conforme avança. Seu progresso fica salvo neste navegador.</p>
+    <div id="checklist"></div>
+    <div style="margin-top:16px">
+      <button class="ghost" onclick="resetCheck()">Limpar marcações</button>
+    </div>
+  </div>
+</section>
+
+<p class="footer-tip"><strong>Boa prova!</strong> Respira fundo, lê duas vezes, escreve a fórmula antes da conta.</p>
+</main>
+
+<script>
+// ============ TABS ============
+document.querySelectorAll('.tab-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ============ CALCULADORA ============
+const FIELDS = ['caixa','bancos','estoques','clientes_cp','clientes_lp','investimento','imobilizado','fornecedores','impostos','emp_cp','salarios','lucros_dist','emp_lp','capital','reservas','vendas','cmv','ll','est_ini'];
+const EX2 = {caixa:22000,bancos:23000,estoques:38000,clientes_cp:26000,clientes_lp:10000,investimento:21000,imobilizado:68000,fornecedores:16000,impostos:20000,emp_cp:32000,salarios:25000,lucros_dist:4000,emp_lp:30000,capital:80000,reservas:1000,vendas:275000,cmv:150000,ll:22400,est_ini:45000};
+const EX3 = {caixa:22000,bancos:23000,estoques:34000,clientes_cp:26000,clientes_lp:18000,investimento:22000,imobilizado:68000,fornecedores:16000,impostos:20000,emp_cp:30600,salarios:23600,lucros_dist:23800,emp_lp:18000,capital:80000,reservas:1000,vendas:273000,cmv:141000,ll:23800,est_ini:45000};
+function v(id){const x=parseFloat(document.getElementById(id).value);return isNaN(x)?0:x}
+function fmt(n,d=2){if(!isFinite(n))return '—';return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function badge(test, good='OK', bad='Alerta', warn=null){
+  if(test==='good')return `<span class="badge good">${good}</span>`;
+  if(test==='warn')return `<span class="badge warn">${warn||bad}</span>`;
+  return `<span class="badge bad">${bad}</span>`;
+}
+function calc(){
+  const caixa=v('caixa'),bancos=v('bancos'),estoques=v('estoques'),cli_cp=v('clientes_cp');
+  const cli_lp=v('clientes_lp'),inv=v('investimento'),imob=v('imobilizado');
+  const forn=v('fornecedores'),imp=v('impostos'),emp_cp=v('emp_cp'),sal=v('salarios'),lucd=v('lucros_dist');
+  const emp_lp=v('emp_lp'),cap=v('capital'),res=v('reservas');
+  const vendas=v('vendas'),cmv=v('cmv'),ll=v('ll'),est_ini=v('est_ini');
+
+  const disp = caixa + bancos;
+  const AC = disp + estoques + cli_cp;
+  const RLP = cli_lp;
+  const ANC = RLP + inv + imob;
+  const AT = AC + ANC;
+  const PC = forn + imp + emp_cp + sal + lucd;
+  const PNC = emp_lp;
+  const PL = cap + res;
+  const PT = PC + PNC + PL;
+  const compras = cmv + estoques - est_ini;
+
+  document.getElementById('t_ativo').textContent = fmt(AT,0);
+  document.getElementById('t_passivo').textContent = fmt(PT,0);
+  const diff = AT - PT;
+  document.getElementById('t_diff').textContent = (Math.abs(diff)<0.5 ? 'Bate ✓' : `Diferença: ${fmt(diff,0)}`);
+  document.getElementById('balanco-pill').className = 'pill ' + (Math.abs(diff)<0.5 ? 'ok' : 'bad');
+  document.getElementById('compras_show').textContent = (compras>0 && cmv>0) ? fmt(compras,0) : '—';
+
+  const rows = [
+    ['LG','Liquidez Geral',`(${fmt(AC,0)}+${fmt(RLP,0)})/(${fmt(PC,0)}+${fmt(PNC,0)})`,(PC+PNC)?(AC+RLP)/(PC+PNC):0,(x)=>x>=1?'good':'bad'],
+    ['LC','Liquidez Corrente',`${fmt(AC,0)} / ${fmt(PC,0)}`,PC?AC/PC:0,(x)=>x>=1?'good':'bad'],
+    ['LS','Liquidez Seca',`(${fmt(AC,0)}−${fmt(estoques,0)}) / ${fmt(PC,0)}`,PC?(AC-estoques)/PC:0,(x)=>x>=0.7?'good':(x>=0.5?'warn':'bad')],
+    ['LI','Liquidez Imediata',`${fmt(disp,0)} / ${fmt(PC,0)}`,PC?disp/PC:0,(x)=>x>=0.3?'good':(x>=0.15?'warn':'bad')],
+    ['PCT','Capitais Terceiros',`(${fmt(PC,0)}+${fmt(PNC,0)}) / ${fmt(PL,0)}`,PL?(PC+PNC)/PL:0,(x)=>x<=1?'good':(x<=2?'warn':'bad')],
+    ['CE','Composição Endivid.',`${fmt(PC,0)} / (${fmt(PC,0)}+${fmt(PNC,0)})`,(PC+PNC)?PC/(PC+PNC):0,(x)=>x<=0.5?'good':(x<=0.75?'warn':'bad')],
+    ['IPL','Imobilização do PL',`(${fmt(ANC,0)}−${fmt(RLP,0)}) / ${fmt(PL,0)}`,PL?(ANC-RLP)/PL:0,(x)=>x<=1?'good':'bad'],
+    ['EG','Endividamento Geral',`(${fmt(PC,0)}+${fmt(PNC,0)}) / ${fmt(AT,0)}`,AT?(PC+PNC)/AT:0,(x)=>x<=0.5?'good':(x<=0.7?'warn':'bad')],
+    ['GA','Giro do Ativo',`${fmt(vendas,0)} / ${fmt(AT,0)}`,AT?vendas/AT:0,(x)=>x>=1?'good':'warn'],
+    ['ML','Margem Líquida',`${fmt(ll,0)} / ${fmt(vendas,0)}`,vendas?ll/vendas:0,(x)=>x>=0.05?'good':(x>=0?'warn':'bad'),true],
+    ['RA','ROA',`${fmt(ll,0)} / ${fmt(AT,0)}`,AT?ll/AT:0,(x)=>x>=0.05?'good':(x>=0?'warn':'bad'),true],
+    ['RPL','ROE',`${fmt(ll,0)} / ${fmt(PL,0)}`,PL?ll/PL:0,(x)=>x>=0.10?'good':(x>=0?'warn':'bad'),true],
+    ['PME','Prazo Méd. Estoque',`(${fmt(estoques,0)}/${fmt(cmv,0)})×360`,cmv?(estoques/cmv)*360:0,(x)=>x<=60?'good':(x<=120?'warn':'bad'),false,'dias'],
+    ['PMR','Prazo Méd. Receb.',`((${fmt(cli_cp,0)}+${fmt(cli_lp,0)})/${fmt(vendas,0)})×360`,vendas?((cli_cp+cli_lp)/vendas)*360:0,(x)=>x<=45?'good':(x<=75?'warn':'bad'),false,'dias'],
+    ['PMP','Prazo Méd. Pgto.',`(${fmt(forn,0)}/${fmt(compras,0)})×360`,compras?(forn/compras)*360:0,(x)=>x>=45?'good':(x>=30?'warn':'bad'),false,'dias']
+  ];
+
+  const tbody = document.getElementById('results');
+  tbody.innerHTML = rows.map(r=>{
+    const [sigla,nome,calc,val,test,pct,unit] = r;
+    const valStr = unit==='dias' ? `${fmt(val,1)} dias` : (pct ? `${fmt(val*100,2)}%` : fmt(val,2));
+    return `<tr><td><strong>${sigla}</strong></td><td>${nome}</td><td class="formula">${calc}</td><td class="value">${valStr}</td><td style="text-align:center">${badge(test(val))}</td></tr>`;
+  }).join('');
+}
+function loadExample(n){
+  const ex = n===2 ? EX2 : EX3;
+  FIELDS.forEach(f => document.getElementById(f).value = ex[f] ?? '');
+  calc();
+}
+function clearAll(){
+  FIELDS.forEach(f => document.getElementById(f).value = '');
+  calc();
+}
+
+// ============ FLASHCARDS ============
+const CARDS = [
+  ['Liquidez','Liquidez Geral','LG = (AC + RLP) ÷ (PC + PNC)','Capacidade total de pagamento (curto + longo prazo).'],
+  ['Liquidez','Liquidez Corrente','LC = AC ÷ PC','Capacidade de pagar dívidas de curto prazo. > 1 é bom.'],
+  ['Liquidez','Liquidez Seca','LS = (AC − Estoques) ÷ PC','Tira o estoque (que pode encalhar). Mais conservadora.'],
+  ['Liquidez','Liquidez Imediata','LI = Disponibilidades ÷ PC','Quanto pagaria HOJE. Disponibilidades = caixa + bancos.'],
+  ['Endividamento','Particip. de Cap. de Terceiros','PCT = (PC + PNC) ÷ PL','Para cada R$1 de PL, quanto tomei de terceiros?'],
+  ['Endividamento','Composição do Endividamento','CE = PC ÷ (PC + PNC)','% da dívida total que vence em até 1 ano. Maior = pior.'],
+  ['Endividamento','Imobilização do PL','IPL = (ANC − RLP) ÷ PL','Quanto do PL está preso em ativo fixo. >1 é alerta.'],
+  ['Endividamento','Endividamento Geral','EG = (PC + PNC) ÷ Ativo Total','% do ativo financiado por terceiros.'],
+  ['Rentabilidade','Giro do Ativo','GA = Vendas Líquidas ÷ Ativo Total','Quantas vezes o ativo "girou" em vendas.'],
+  ['Rentabilidade','Margem Líquida','ML = Lucro Líquido ÷ Vendas Líquidas','% de cada R$ vendido que virou lucro.'],
+  ['Rentabilidade','ROA · Retorno sobre o Ativo','RA = Lucro Líquido ÷ Ativo Total','Retorno por cada R$1 de ativo.'],
+  ['Rentabilidade','ROE · Retorno sobre o PL','RPL = Lucro Líquido ÷ PL','O nº que importa para o sócio. RPL = ML × GA × Alavancagem (DuPont).'],
+  ['Prazos Médios','Prazo Médio de Estoques','PME = (Estoques ÷ CMV) × 360','Dias parado antes de virar venda. Menor = melhor.'],
+  ['Prazos Médios','Prazo Médio de Recebimento','PMR = ((Clientes CP + LP) ÷ Vendas) × 360','Dias para receber. No gabarito do prof: soma CP + LP.'],
+  ['Prazos Médios','Prazo Médio de Pagamento','PMP = (Fornecedores ÷ Compras) × 360','Dias para pagar fornecedores. Maior = melhor. Compras = CMV + EF − EI.']
+];
+let cardOrder = CARDS.map((_,i)=>i);
+let cardIdx = 0;
+function renderCard(){
+  const c = CARDS[cardOrder[cardIdx]];
+  document.getElementById('card-group').textContent = c[0];
+  document.getElementById('card-q').textContent = c[1];
+  document.getElementById('card-f').textContent = c[2];
+  document.getElementById('card-m').textContent = c[3];
+  document.getElementById('card-pos').textContent = cardIdx+1;
+  document.getElementById('card-total').textContent = cardOrder.length;
+  document.getElementById('card').classList.remove('flipped');
+}
+function flip(){document.getElementById('card').classList.toggle('flipped')}
+function nextCard(){cardIdx=(cardIdx+1)%cardOrder.length;renderCard()}
+function prevCard(){cardIdx=(cardIdx-1+cardOrder.length)%cardOrder.length;renderCard()}
+function shuffleCards(){cardOrder.sort(()=>Math.random()-0.5);cardIdx=0;renderCard()}
+function resetCards(){cardOrder=CARDS.map((_,i)=>i);cardIdx=0;renderCard()}
+
+// ============ CHECKLIST ============
+const CHECK_ITEMS = [
+  'Identifico AC, ANC, PC, PNC e PL no balanço',
+  'Sei a regra de ouro: Ativo = Passivo + PL',
+  'Calculo AV (Conta/Base × 100)',
+  'Calculo AH ([Atual/Base − 1] × 100)',
+  'Sei as 4 fórmulas de liquidez (LG, LC, LS, LI)',
+  'Sei as 4 fórmulas de endividamento (PCT, CE, IPL, EG)',
+  'Sei as 4 fórmulas de rentabilidade (GA, ML, RA, RPL)',
+  'Sei as 3 fórmulas de prazos (PME, PMR, PMP)',
+  'Lembro: PMR usa clientes CP + LP no gabarito do professor',
+  'Sei calcular Compras = CMV + Est. Final − Est. Inicial',
+  'Refiz o Exercício 2 inteiro sem olhar gabarito',
+  'Refiz o Exercício 3 inteiro sem olhar gabarito',
+  'Sei a estrutura do parecer (vendas → liquidez → endivid. → rentab. → prazos → conclusão)',
+  'Revisei a Cola Rápida pelo menos 2 vezes'
+];
+function renderCheck(){
+  const saved = JSON.parse(localStorage.getItem('check_state')||'[]');
+  const c = document.getElementById('checklist');
+  c.innerHTML = CHECK_ITEMS.map((t,i)=>`<label class="check ${saved[i]?'done':''}"><input type="checkbox" ${saved[i]?'checked':''} onchange="toggleCheck(${i})"><span>${t}</span></label>`).join('');
+}
+function toggleCheck(i){
+  const saved = JSON.parse(localStorage.getItem('check_state')||'[]');
+  saved[i] = !saved[i];
+  localStorage.setItem('check_state', JSON.stringify(saved));
+  renderCheck();
+}
+function resetCheck(){
+  localStorage.removeItem('check_state');
+  renderCheck();
+}
+
+// ============ INIT ============
+loadExample(2);
+renderCard();
+renderCheck();
+</script>
+</body>
+</html>
